@@ -5040,14 +5040,64 @@
         return idx - 1;
       }
 
+      function titleCaseSubject(raw) {
+        const cleaned = String(raw || '').replace(/[:\-–—|_]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return '';
+        const norm = normalizeVnSearch(cleaned);
+        const map = {
+          'van': 'Ngữ văn', 'ngu van': 'Ngữ văn',
+          'toan': 'Toán', 'toan hoc': 'Toán',
+          'anh': 'Tiếng Anh', 'tieng anh': 'Tiếng Anh', 'ngoai ngu': 'Ngoại ngữ',
+          'ly': 'Vật lý', 'vat ly': 'Vật lý', 'li': 'Vật lý', 'vat li': 'Vật lý',
+          'hoa': 'Hóa học', 'hoa hoc': 'Hóa học',
+          'sinh': 'Sinh học', 'sinh hoc': 'Sinh học',
+          'su': 'Lịch sử', 'lich su': 'Lịch sử',
+          'dia': 'Địa lý', 'dia ly': 'Địa lý', 'dia li': 'Địa lý',
+          'gdcd': 'GDCD', 'ktpl': 'GDKT&PL', 'gdktpl': 'GDKT&PL', 'gdkt&pl': 'GDKT&PL',
+          'tin': 'Tin học', 'tin hoc': 'Tin học',
+          'cn': 'Công nghệ', 'cong nghe': 'Công nghệ'
+        };
+        if (map[norm]) return map[norm];
+        return cleaned.split(' ').map((w) => w ? (w[0].toUpperCase() + w.slice(1).toLowerCase()) : '').join(' ');
+      }
+
+      function detectSheetSubjectName(rows, sheetName, headerIdx) {
+        const scanLimit = Math.min(rows.length, headerIdx > 0 ? headerIdx : 10);
+        for (let r = 0; r < scanLimit; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const joined = row.map((c) => String(c || '').trim()).filter(Boolean).join(' ');
+          const m = joined.match(/(?:môn|môn học|môn thi)\s*[:\-]?\s*([A-Za-zÀ-ỹ0-9&\s]{2,32})/i);
+          if (m && m[1]) {
+            const candidate = m[1].replace(/\b(khối|lớp|năm học|học kì|kiểm tra|ngày).*$/i, '').trim();
+            if (candidate && !/^(tt|stt|sbd|tn|tl)$/i.test(candidate)) {
+              return titleCaseSubject(candidate);
+            }
+          }
+        }
+        // Fallback: detect subject from filename / sheet name (e.g. BANG-DIEM-...-VAN.pdf)
+        const base = String(sheetName || '').replace(/\.[^.]+$/, '');
+        const tokens = normalizeVnSearch(base).split(/[^a-z0-9]+/).filter(Boolean);
+        const known = ['toan', 'van', 'anh', 'ly', 'li', 'hoa', 'sinh', 'su', 'dia', 'tin', 'gdcd', 'ktpl', 'gdktpl', 'cn'];
+        for (let i = tokens.length - 1; i >= 0; i--) {
+          if (known.includes(tokens[i])) {
+            return titleCaseSubject(tokens[i]);
+          }
+        }
+        return '';
+      }
+
       function detectMasterSheet(allSheets) {
-        // Detects wide multi-student grade tables (e.g. whole school / grade summary)
-        const nonSubjectRe = /^(stt|tt|số thứ tự|sbd|số báo danh|mã|mã hs|mã sv|mssv|id|họ|họ đệm|họ và tên|họ tên|tên|name|lớp|class|phòng|phòng thi|ngày sinh|năm sinh|giới tính|nữ|nam|tổng|tổng điểm|tb|đtb|trung bình|gpa|hạng|xếp hạng|rank|xếp loại|học lực|hạnh kiểm|ghi chú|note|kết quả|trạng thái)$/i;
+        // Detects wide multi-student grade tables (whole school/grade summary or single-subject TN/TL/TỔNG sheet)
+        const nonSubjectRe = /^(stt|tt|số thứ tự|sbd|số báo danh|mã|mã hs|mã sv|mssv|id|họ|họ đệm|họ và tên|họ tên|tên|name|lớp|class|phòng|phòng\s*thi|thi|ngày sinh|năm sinh|giới tính|nữ|nam|tb|đtb|trung bình|gpa|hạng|xếp hạng|rank|xếp loại|học lực|hạnh kiểm|ghi chú|note|kết quả|trạng thái)$/i;
+        const totalColRe = /^(tổng|tổng điểm|điểm tổng|tổng cộng|điểm|điểm thi)$/i;
+        const compTnRe = /^(tn|trắc nghiệm|điểm tn|điểm trắc nghiệm)$/i;
+        const compTlRe = /^(tl|tự luận|điểm tl|điểm tự luận)$/i;
         const nameColRe = /^(họ và tên|họ tên|full\s*name|student|học sinh|thí sinh|tên thí sinh)$/i;
         const hoColRe = /^(họ|họ đệm|họ và chữ lót|họ lót)$/i;
         const tenColRe = /^(tên|tên riêng|first\s*name)$/i;
         const idColRe = /^(sbd|số báo danh|mã hs|mã sv|mssv|mã số|id|mã định danh)$/i;
-        const classColRe = /^(lớp|lớp học|class|chi đội|tổ|phòng|phòng thi)$/i;
+        const classColRe = /^(lớp|lớp học|class|chi đội|tổ)$/i;
 
         const students = [];
         let maxSubjectCols = 0;
@@ -5056,16 +5106,17 @@
           const rows = sheet.rows || [];
           if (rows.length < 3) continue;
 
-          // Scan first 12 rows to locate the header row
+          // Scan first 15 rows to locate the header row
           let headerIdx = -1;
           let subjCols = [];
           let nameCol = -1, hoCol = -1, tenCol = -1, idCol = -1, classCol = -1;
 
-          for (let r = 0; r < Math.min(12, rows.length - 1); r++) {
+          for (let r = 0; r < Math.min(15, rows.length - 1); r++) {
             const hdr = rows[r];
             if (!Array.isArray(hdr)) continue;
             let candName = -1, candHo = -1, candTen = -1, candId = -1, candClass = -1;
             const candSubjs = [];
+            let hasCompCol = false;
 
             for (let c = 0; c < hdr.length; c++) {
               const label = String(hdr[c] || '').trim();
@@ -5075,24 +5126,47 @@
               else if (tenColRe.test(label) && candTen < 0) candTen = c;
               else if (idColRe.test(label) && candId < 0) candId = c;
               else if (classColRe.test(label) && candClass < 0) candClass = c;
-              else if (!nonSubjectRe.test(label) && isNaN(Number(label.replace(',', '.')))) {
-                // Verify at least 1 of the next 25 rows has a valid 0-10 score in this column
+              else if (compTnRe.test(label) || compTlRe.test(label) || totalColRe.test(label) || (!nonSubjectRe.test(label) && isNaN(Number(label.replace(',', '.'))))) {
+                const isComp = compTnRe.test(label) || compTlRe.test(label);
+                const isTotal = totalColRe.test(label);
+                if (isComp) hasCompCol = true;
+                // Verify at least 1 of the next 30 rows has a valid 0-10 score in this column
                 let numericHits = 0;
-                const checkLimit = Math.min(rows.length, r + 26);
+                const checkLimit = Math.min(rows.length, r + 31);
                 for (let rr = r + 1; rr < checkLimit; rr++) {
                   const val = parseScoreValue(rows[rr] && rows[rr][c]);
                   if (val !== null) numericHits++;
                 }
                 if (numericHits >= 1) {
-                  candSubjs.push({ col: c, name: label });
+                  candSubjs.push({ col: c, name: label, isComp, isTotal });
                 }
               }
             }
 
+            const detectedSubj = detectSheetSubjectName(rows, sheet.name, r);
+            // If this is a multi-subject table (not TN/TL single-subject), drop generic "Tổng" column
+            const nonCompRealSubjs = candSubjs.filter((s) => !s.isComp && !s.isTotal);
+            let finalSubjs = candSubjs;
+            if (!hasCompCol && nonCompRealSubjs.length >= 2) {
+              finalSubjs = nonCompRealSubjs;
+            } else if ((hasCompCol || detectedSubj) && candSubjs.length >= 1) {
+              // Single-subject sheet (e.g. Môn: VĂN with TN / TL / TỔNG): keep only TN/TL/TỔNG cols and prefix with subject name
+              const subjPrefix = detectedSubj || 'Điểm';
+              const compOrTotal = candSubjs.filter((s) => s.isComp || s.isTotal);
+              const sourceList = compOrTotal.length > 0 ? compOrTotal : candSubjs;
+              finalSubjs = sourceList.map((s) => {
+                if (compTnRe.test(s.name)) return { ...s, name: subjPrefix + ' (TN)' };
+                if (compTlRe.test(s.name)) return { ...s, name: subjPrefix + ' (TL)' };
+                if (totalColRe.test(s.name)) return { ...s, name: subjPrefix + ' (Tổng)' };
+                return s;
+              });
+            }
+
             const hasIdentity = (candName >= 0 || candTen >= 0 || candId >= 0);
-            if (hasIdentity && candSubjs.length >= 2) {
+            const minCols = (hasCompCol || detectedSubj) ? 1 : 2;
+            if (hasIdentity && finalSubjs.length >= minCols) {
               headerIdx = r;
-              subjCols = candSubjs;
+              subjCols = finalSubjs;
               nameCol = candName;
               hoCol = candHo;
               tenCol = candTen;
@@ -5108,6 +5182,12 @@
           for (let r = headerIdx + 1; r < rows.length; r++) {
             const row = rows[r];
             if (!Array.isArray(row)) continue;
+            // Skip repeated page headers inside multi-page PDFs
+            const rowJoined = row.map((c) => String(c || '').trim()).join(' ');
+            if (/^(tt|stt)\s+(họ|họ đệm|họ tên)/i.test(rowJoined) || /sở gd&đt|cộng hòa xã hội|bảng điểm khối|trường thpt/i.test(rowJoined)) {
+              continue;
+            }
+
             let fullName = '';
             if (nameCol >= 0) {
               fullName = String(row[nameCol] || '').trim();
@@ -5472,6 +5552,33 @@
         const rawLines = [];
         let totalChars = 0;
 
+        const headerDetectRe = /(họ\s*đệm|họ\s*tên|họ\s*và\s*tên|sbd|số\s*báo\s*danh)/i;
+        let activeAnchors = null; // [{ x0, x1, cx, label }]
+
+        function groupTokensIntoCells(items, gapThresh = 10) {
+          const sorted = items.slice().sort((a, b) => a.x - b.x);
+          const cells = [];
+          let cur = null;
+          for (const tok of sorted) {
+            if (!cur) {
+              cur = { x0: tok.x, x1: tok.x + tok.w, text: tok.str };
+            } else {
+              const gap = tok.x - cur.x1;
+              if (gap > gapThresh) {
+                cells.push({ x0: cur.x0, x1: cur.x1, cx: (cur.x0 + cur.x1) / 2, text: cur.text.trim() });
+                cur = { x0: tok.x, x1: tok.x + tok.w, text: tok.str };
+              } else {
+                cur.text += ((gap > 1.6 || gap < -2) ? ' ' : '') + tok.str;
+                cur.x1 = Math.max(cur.x1, tok.x + tok.w);
+              }
+            }
+          }
+          if (cur && cur.text.trim()) {
+            cells.push({ x0: cur.x0, x1: cur.x1, cx: (cur.x0 + cur.x1) / 2, text: cur.text.trim() });
+          }
+          return cells;
+        }
+
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           const page = await pdf.getPage(pageNum);
           const content = await page.getTextContent();
@@ -5483,7 +5590,7 @@
             totalChars += str.length;
             const x = it.transform ? it.transform[4] : 0;
             const y = it.transform ? it.transform[5] : 0;
-            const w = it.width || (str.length * 4.5);
+            const w = Math.max(it.width || 0, str.length * 4.2);
 
             let line = lineMap.find((l) => Math.abs(l.y - y) <= 4.2);
             if (!line) {
@@ -5495,30 +5602,83 @@
 
           lineMap.sort((a, b) => b.y - a.y);
 
-          for (const line of lineMap) {
-            line.items.sort((a, b) => a.x - b.x);
-            const cells = [];
-            let cur = '';
-            let lastEnd = null;
+          // Find header line on this page (and absorb wrapped 2-line header cells like PHÒNG / THI within +-8px)
+          let pageHeaderIdx = -1;
+          for (let li = 0; li < Math.min(14, lineMap.length); li++) {
+            const joined = lineMap[li].items.map((it) => it.str).join(' ');
+            if (headerDetectRe.test(joined) && lineMap[li].items.length >= 4) {
+              pageHeaderIdx = li;
+              break;
+            }
+          }
 
-            for (const tok of line.items) {
-              if (lastEnd === null) {
-                cur = tok.str;
-              } else {
-                const gap = tok.x - lastEnd;
-                if (gap > 11) {
-                  cells.push(cur.trim());
-                  cur = tok.str;
-                } else {
-                  cur += (gap > 1.8 ? ' ' : '') + tok.str;
+          const absorbedHeaderLines = new Set();
+          if (pageHeaderIdx >= 0) {
+            const hdrLine = lineMap[pageHeaderIdx];
+            const mergedItems = hdrLine.items.slice();
+            for (const neighbor of [pageHeaderIdx - 1, pageHeaderIdx + 1]) {
+              if (neighbor >= 0 && neighbor < lineMap.length) {
+                const nl = lineMap[neighbor];
+                if (Math.abs(nl.y - hdrLine.y) <= 9.5 && nl.items.length <= 3) {
+                  // Only absorb if its X doesn't sit directly on top of a full line like "Môn: VĂN"
+                  const nText = nl.items.map((t) => t.str).join(' ');
+                  if (!/môn\s*[:\-]/i.test(nText)) {
+                    for (const tok of nl.items) mergedItems.push(tok);
+                    absorbedHeaderLines.add(neighbor);
+                  }
                 }
               }
-              lastEnd = tok.x + tok.w;
             }
-            if (cur.trim()) cells.push(cur.trim());
-            if (cells.length > 0) {
-              allRows.push(cells);
-              rawLines.push(cells.join('  '));
+            const hdrCells = groupTokensIntoCells(mergedItems, 9);
+            activeAnchors = hdrCells.map((c) => ({ x0: c.x0, x1: c.x1, cx: c.cx, label: c.text }));
+
+            // Emit pre-header metadata rows only from page 1 (so Môn: VĂN is preserved at top)
+            if (pageNum === 1) {
+              for (let li = 0; li < pageHeaderIdx; li++) {
+                if (absorbedHeaderLines.has(li)) continue;
+                const cells = groupTokensIntoCells(lineMap[li].items, 11).map((c) => c.text);
+                if (cells.length > 0) {
+                  allRows.push(cells);
+                  rawLines.push(cells.join('  '));
+                }
+              }
+              allRows.push(activeAnchors.map((a) => a.label));
+              rawLines.push(activeAnchors.map((a) => a.label).join('  '));
+            }
+
+            // Align every data line below the header to exact column anchors (preserves empty TN/TL/TỔNG cells!)
+            for (let li = pageHeaderIdx + 1; li < lineMap.length; li++) {
+              if (absorbedHeaderLines.has(li)) continue;
+              const cells = groupTokensIntoCells(lineMap[li].items, 8.5);
+              if (cells.length === 0) continue;
+              const aligned = new Array(activeAnchors.length).fill('');
+              for (const cell of cells) {
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                for (let ai = 0; ai < activeAnchors.length; ai++) {
+                  const anc = activeAnchors[ai];
+                  // Check overlap first, otherwise center distance
+                  const d = (cell.cx >= anc.x0 - 8 && cell.cx <= anc.x1 + 8)
+                    ? Math.abs(cell.cx - anc.cx) * 0.5
+                    : Math.abs(cell.cx - anc.cx);
+                  if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = ai;
+                  }
+                }
+                aligned[bestIdx] = aligned[bestIdx] ? (aligned[bestIdx] + ' ' + cell.text) : cell.text;
+              }
+              allRows.push(aligned);
+              rawLines.push(aligned.filter(Boolean).join('  '));
+            }
+          } else {
+            // Fallback for simple non-tabular PDFs
+            for (const line of lineMap) {
+              const cells = groupTokensIntoCells(line.items, 11).map((c) => c.text);
+              if (cells.length > 0) {
+                allRows.push(cells);
+                rawLines.push(cells.join('  '));
+              }
             }
           }
         }
@@ -5610,7 +5770,7 @@
             const merged = mergeMasterStudentLists(allMasterStudents);
             uploadedMasterStudents = merged;
             const fileLabel = files.length > 1 ? (files.length + ' file') : ('"' + files[0].name + '"');
-            masterInfo.textContent = '✓ Đã gộp ' + fileLabel + ': ' + merged.length + ' học sinh · ' + Math.max(maxSubjCols, 2) + '+ cột môn (đã ẩn toàn bộ điểm)';
+            masterInfo.textContent = '✓ Đã đọc ' + fileLabel + ': ' + merged.length + ' học sinh · ' + Math.max(maxSubjCols, 1) + ' cột điểm (đã ẩn toàn bộ điểm)';
             stuInput.value = '';
             masterBox.classList.add('show');
             renderStudentSearchResults('');
