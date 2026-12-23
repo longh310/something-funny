@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tiệm Khui Điểm — Bản PC Offline</title>
+  <title>Tiệm Khui Điểm</title>
   <style>
     :root {
       --bg-table: #101217;
@@ -17,7 +17,7 @@
       --border-gold: rgba(242, 184, 75, 0.45);
       --ink: #f3efe6;
       --ink-muted: #9a968e;
-      --ink-dim: #6f6c66;
+      --ink-dim: #8f8b82;
       --gold: #f2b84b;
       --gold-soft: rgba(242, 184, 75, 0.13);
       --red: #e5483f;
@@ -198,7 +198,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.16s ease;
       white-space: nowrap;
     }
 
@@ -298,7 +298,146 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 268px 1fr;
+      grid-template-columns: 276px 1fr 292px;
+    }
+
+    /* Right Studio Panel (Rank Distribution, Pull Feed, Legend) */
+    .studio-panel {
+      background: var(--bg-rail);
+      border-left: 1px solid var(--border-hair);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .studio-section {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hair);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .studio-section.grow {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .studio-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tier-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tier-bar-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 22px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .tier-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .tier-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pull-log-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .pull-log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .pull-log-item:hover {
+      border-color: rgba(242, 184, 75, 0.45);
+      background: rgba(242, 184, 75, 0.07);
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    @media (min-width: 1280px) {
+      .ticket-shell { max-width: 600px; }
+      .scratch-area { height: 224px; }
+      .slot-machine { max-width: 590px; padding: 26px 28px; gap: 22px; }
+      .reel-box { width: 104px; height: 132px; font-size: 64px; }
+      .revolver-card { max-width: 650px; padding: 24px 26px; }
+      .reveal-card { max-width: 540px; }
+      .reveal-score-num { font-size: 96px; }
+    }
+
+    @media (max-width: 1179px) {
+      .workspace {
+        grid-template-columns: 260px 1fr;
+      }
+      .studio-panel {
+        display: none;
+      }
     }
 
     /* Left Rail */
@@ -492,7 +631,7 @@
       bottom: 12px;
       right: 18px;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 12px;
       color: var(--ink-dim);
       pointer-events: none;
     }
@@ -706,7 +845,7 @@
 
     .slot-kicker {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       letter-spacing: 0.08em;
       color: var(--gold);
       text-transform: uppercase;
@@ -1017,6 +1156,175 @@
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
+    }
+
+    /* === MODE 4: BOMB CIRCUIT DEFUSAL === */
+    .bomb-card {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(165deg, #20232c 0%, #15171e 100%);
+      border: 1.5px solid rgba(229, 72, 63, 0.42);
+      border-radius: 16px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    .bomb-card.high-tension {
+      border-color: var(--red);
+      animation: heartbeatPulse 0.65s ease-in-out infinite;
+    }
+
+    .bomb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .bomb-led-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(229, 72, 63, 0.14);
+      border: 1px solid rgba(229, 72, 63, 0.45);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+
+    .bomb-led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+      animation: bombBlink 0.7s steps(2, end) infinite;
+    }
+
+    @keyframes bombBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .wire-rack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #101218;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .wire-btn {
+      position: relative;
+      display: grid;
+      grid-template-columns: 74px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .wire-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.055);
+      transform: translateX(2px);
+    }
+
+    .wire-btn:disabled {
+      cursor: default;
+      opacity: 0.75;
+    }
+
+    .wire-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .wire-cable-wrap {
+      position: relative;
+      height: 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .wire-cable {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      position: relative;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.15s ease;
+    }
+
+    .wire-btn.cut .wire-cable {
+      background: transparent !important;
+      box-shadow: none;
+    }
+
+    .wire-btn.cut .wire-cable::before,
+    .wire-btn.cut .wire-cable::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 40%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--wire-color, #888);
+      opacity: 0.45;
+    }
+
+    .wire-btn.cut .wire-cable::before { left: 0; transform: rotate(-4deg); }
+    .wire-btn.cut .wire-cable::after  { right: 0; transform: rotate(5deg); }
+
+    .wire-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-align: right;
+      color: var(--ink-muted);
+    }
+
+    .bomb-hints-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(242, 184, 75, 0.06);
+      border: 1px solid rgba(242, 184, 75, 0.24);
+      min-height: 58px;
+    }
+
+    .bomb-hint-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: stageEnter 0.24s ease;
+    }
+
+    @media (min-width: 1280px) {
+      .bomb-card { max-width: 620px; padding: 24px 26px; }
     }
 
     /* ================= KINETIC INDIE POP REVEAL CARD ================= */
@@ -1532,6 +1840,323 @@
       60% { transform: translate(-3px, -2px); }
       80% { transform: translate(3px, 2px); }
     }
+
+    /* ================= ANTI-AI-UI ENHANCEMENT PASS ================= */
+    .mode-tab:active,
+    .btn:active,
+    .pull-log-item:active {
+      transform: scale(0.97);
+    }
+
+    .mode-tab.active {
+      box-shadow: 0 0 14px rgba(242, 184, 75, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Framed Tabletop Mat & Dynamic Tier Ambient Spotlight */
+    .stage-body {
+      --stage-glow: rgba(242, 184, 75, 0.09);
+      background:
+        radial-gradient(ellipse 64% 56% at 50% 46%, var(--stage-glow) 0%, rgba(16, 18, 23, 0) 72%),
+        radial-gradient(rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+        var(--bg-table);
+      background-size: 100% 100%, 18px 18px, 100% 100%;
+      transition: background 0.35s ease;
+    }
+
+    .stage-body[data-tier="ssr"] { --stage-glow: rgba(242, 184, 75, 0.22); }
+    .stage-body[data-tier="sr"]  { --stage-glow: rgba(52, 211, 153, 0.17); }
+    .stage-body[data-tier="r"]   { --stage-glow: rgba(96, 165, 250, 0.16); }
+    .stage-body[data-tier="n"]   { --stage-glow: rgba(251, 191, 36, 0.14); }
+    .stage-body[data-tier="f"]   { --stage-glow: rgba(229, 72, 63, 0.21); }
+
+    .stage-body::before {
+      content: '';
+      position: absolute;
+      inset: 16px;
+      border-radius: 14px;
+      border: 1px dashed rgba(242, 184, 75, 0.14);
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(to right, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 0 0 / 100% 2px no-repeat,
+        linear-gradient(to bottom, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 0 0 / 2px 100% no-repeat,
+        linear-gradient(to left, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 100% 0 / 100% 2px no-repeat,
+        linear-gradient(to bottom, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 100% 0 / 2px 100% no-repeat,
+        linear-gradient(to right, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 0 100% / 100% 2px no-repeat,
+        linear-gradient(to top, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 0 100% / 2px 100% no-repeat,
+        linear-gradient(to left, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 100% 100% / 100% 2px no-repeat,
+        linear-gradient(to top, rgba(242, 184, 75, 0.48) 14px, transparent 14px) 100% 100% / 2px 100% no-repeat;
+    }
+
+    .stage-body > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .stage-empty-box {
+      text-align: center;
+      max-width: 340px;
+    }
+
+    .stage-empty-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+
+    /* Mode 1: Metallic Shimmer Cue on Untouched Scratch Foil */
+    .scratch-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 28%,
+        rgba(255, 255, 255, 0.24) 48%,
+        rgba(242, 184, 75, 0.16) 54%,
+        transparent 72%
+      );
+      transform: translateX(-130%);
+      animation: foilShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.25s ease;
+    }
+
+    .scratch-box.scratching::after,
+    .scratch-box.scratched::after {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes foilShimmer {
+      0%, 55% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+
+    /* Mode 2: Machined Brass/Steel Bezel for Slot Machine */
+    .slot-machine {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 24%),
+        linear-gradient(165deg, #232732 0%, #14171f 100%);
+      border: 1.5px solid rgba(242, 184, 75, 0.36);
+      box-shadow:
+        0 26px 54px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 240, 200, 0.14);
+    }
+
+    .slot-reels {
+      box-shadow:
+        inset 0 6px 22px rgba(0, 0, 0, 0.78),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Mode 3: Gunmetal Depth & Armed Chamber Glow for Revolver */
+    .revolver-card {
+      background:
+        radial-gradient(circle at 28% 50%, rgba(242, 184, 75, 0.07) 0%, transparent 56%),
+        linear-gradient(165deg, #212530 0%, #14171e 100%);
+      box-shadow:
+        0 26px 54px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Mode 4: PCB Trace Grid, Copper Terminals & Electric Cut Sparks for Bomb */
+    .wire-rack {
+      background:
+        linear-gradient(rgba(52, 211, 153, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52, 211, 153, 0.035) 1px, transparent 1px),
+        #0d1016;
+      background-size: 16px 16px, 16px 16px, 100% 100%;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.62);
+    }
+
+    .wire-cable-wrap::before,
+    .wire-cable-wrap::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 11px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #e7b86a 0%, #9b6b2f 100%);
+      border: 1px solid rgba(0, 0, 0, 0.6);
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+
+    .wire-cable-wrap::before { left: -2px; }
+    .wire-cable-wrap::after  { right: -2px; }
+
+    .bomb-hints-heading {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .bomb-hints-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bomb-hints-empty {
+      font-size: 12px;
+      color: var(--ink-dim);
+      line-height: 1.45;
+    }
+
+    .wire-spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      animation: wireSparkFly 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes wireSparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.25);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.2);
+      }
+    }
+
+    /* Kinetic SSR Holographic Foil Sheen & 3D Tilt */
+    .reveal-card.tier-ssr {
+      border-color: rgba(253, 224, 71, 0.78);
+      box-shadow:
+        10px 10px 0 rgba(0, 0, 0, 0.68),
+        0 0 36px rgba(242, 184, 75, 0.24);
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, box-shadow 0.2s ease;
+      will-change: transform;
+    }
+
+    .reveal-card.tier-ssr::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 15px;
+      padding: 2px;
+      background: linear-gradient(
+        125deg,
+        #fde047 0%,
+        #f97316 22%,
+        #f472b6 45%,
+        #38bdf8 70%,
+        #fde047 100%
+      );
+      background-size: 240% 240%;
+      animation: holoBorderFlow 4.2s linear infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .reveal-card.tier-ssr::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(
+        118deg,
+        transparent 30%,
+        rgba(255, 245, 200, 0.13) 48%,
+        rgba(255, 255, 255, 0.05) 54%,
+        transparent 70%
+      );
+      background-size: 220% 100%;
+      animation: holoSheenSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes holoBorderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes holoSheenSweep {
+      0%, 50% { background-position: 140% 0; }
+      100% { background-position: -80% 0; }
+    }
+
+    /* Right Studio Panel Polish & Clean Utility Classes */
+    .tier-bar-label {
+      font-weight: 700;
+    }
+
+    .tier-bar-count {
+      text-align: right;
+      color: var(--ink-muted);
+    }
+
+    .tier-bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .pull-log-meta {
+      min-width: 0;
+    }
+
+    .pull-log-subject {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pull-log-tier {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+    }
+
+    .pull-log-score {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .pull-log-empty {
+      font-size: 12px;
+      color: var(--ink-dim);
+      line-height: 1.5;
+    }
+
+    .pull-log-item.is-latest {
+      border-color: rgba(242, 184, 75, 0.42);
+      background: rgba(242, 184, 75, 0.08);
+      animation: logSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes logSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1554,8 +2179,9 @@
 
       <nav class="mode-tabs" id="modeTabs" aria-label="Chế độ khui điểm">
         <button class="mode-tab active" data-mode="scratch" type="button">Cào thẻ</button>
-        <button class="mode-tab" data-mode="slot" type="button">Quay từng số</button>
-        <button class="mode-tab" data-mode="revolver" type="button">Cò quay (3 môn)</button>
+        <button class="mode-tab" data-mode="slot" type="button">Quay số</button>
+        <button class="mode-tab" data-mode="revolver" type="button">Cò quay</button>
+        <button class="mode-tab" data-mode="bomb" type="button">Gỡ bom</button>
       </nav>
 
       <div class="topbar-actions">
@@ -1597,6 +2223,43 @@
 
       <!-- Center Tabletop Stage -->
       <section class="stage-body" id="stageBody"></section>
+
+      <!-- Right Studio Panel -->
+      <aside class="studio-panel" id="studioPanel" aria-label="Thống kê và lịch sử khui điểm">
+        <div class="studio-section">
+          <div class="studio-title">
+            <span>Phân bổ hạng</span>
+            <span id="studioRevealRatio" style="color:var(--gold);">0%</span>
+          </div>
+          <div class="tier-bars" id="tierBars"></div>
+        </div>
+
+        <div class="studio-section grow">
+          <div class="studio-title">
+            <span>Lịch sử đã khui</span>
+            <span id="pullLogCount">0 môn</span>
+          </div>
+          <div class="pull-log-list" id="pullLogList"></div>
+        </div>
+
+        <div class="studio-section" style="border-bottom:none;">
+          <div class="studio-title"><span>Màu sao băng</span></div>
+          <div class="legend-list">
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:#fbbf24;"></i>5 sao Vàng</span>
+              <span style="color:#fbbf24;">8.50 – 10</span>
+            </div>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:#c084fc;"></i>4 sao Tím</span>
+              <span style="color:#c084fc;">6.50 – 8.49</span>
+            </div>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:#38bdf8;"></i>3 sao Xanh</span>
+              <span style="color:#38bdf8;">&lt; 6.50</span>
+            </div>
+          </div>
+        </div>
+      </aside>
     </main>
   </div>
 
@@ -1651,9 +2314,9 @@
         <div id="filePane" style="display:none; flex-direction:column; gap:10px;">
           <div class="file-dropzone" id="fileDropzone" role="button" tabindex="0" aria-label="Chọn hoặc kéo thả file bảng điểm">
             <div class="file-drop-title">Bấm chọn file hoặc kéo thả bảng điểm vào đây</div>
-            <div class="file-drop-sub">Hỗ trợ <code>.xlsx</code> (Excel), <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, <code>.json</code> · Đọc trực tiếp trên máy, không gửi lên mạng</div>
+            <div class="file-drop-sub">Chọn <strong>1 hoặc nhiều file cùng lúc</strong> (<code>.xlsx</code>, <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, <code>.json</code>) · Tự gộp nhiều môn/lớp ngay trên máy</div>
           </div>
-          <input type="file" id="gradeFileInput" accept=".xlsx,.csv,.tsv,.txt,.json" style="display:none;" />
+          <input type="file" id="gradeFileInput" accept=".xlsx,.csv,.tsv,.txt,.json" multiple style="display:none;" />
           <div class="master-search-box" id="masterSearchBox">
             <div style="font-size:12.5px; font-weight:700; color:var(--gold);" id="masterSearchInfo"></div>
             <input type="text" class="field" id="studentSearchInput" placeholder="Gõ Họ tên, SBD hoặc Lớp của bạn để lọc (không lộ điểm)..." />
@@ -2508,7 +3171,7 @@
           if (Array.isArray(parsed.items) && parsed.items.length > 0) {
             state.items = parsed.items;
             state.selectedId = parsed.selectedId || parsed.items[0].id;
-            state.mode = ['scratch', 'slot', 'revolver'].includes(parsed.mode) ? parsed.mode : 'scratch';
+            state.mode = ['scratch', 'slot', 'revolver', 'bomb'].includes(parsed.mode) ? parsed.mode : 'scratch';
             if (typeof parsed.cutsceneEnabled === 'boolean') {
               state.cutsceneEnabled = parsed.cutsceneEnabled;
             }
@@ -2640,6 +3303,72 @@
           });
           list.appendChild(btn);
         });
+        renderStudioPanel();
+      }
+
+      function renderStudioPanel() {
+        const barsEl = document.getElementById('tierBars');
+        const logEl = document.getElementById('pullLogList');
+        const ratioEl = document.getElementById('studioRevealRatio');
+        const countEl = document.getElementById('pullLogCount');
+        if (!barsEl || !logEl) return;
+
+        const total = state.items.length;
+        const revealed = state.items.filter((x) => x.revealed);
+        if (ratioEl) ratioEl.textContent = total > 0 ? Math.round((revealed.length / total) * 100) + '%' : '0%';
+        if (countEl) countEl.textContent = revealed.length + ' môn';
+
+        const buckets = [
+          { code: 'ssr', label: 'SSR 9+', color: '#f2b84b', count: 0 },
+          { code: 'sr',  label: 'SR 8+',  color: '#34d399', count: 0 },
+          { code: 'r',   label: 'R 6.5+', color: '#60a5fa', count: 0 },
+          { code: 'n',   label: 'N 5+',   color: '#f59e0b', count: 0 },
+          { code: 'f',   label: 'F <5',   color: '#f87171', count: 0 }
+        ];
+        revealed.forEach((it) => {
+          const t = getTier(it.score);
+          const b = buckets.find((x) => x.code === t.code);
+          if (b) b.count++;
+        });
+
+        barsEl.innerHTML = '';
+        buckets.forEach((b) => {
+          const pct = revealed.length > 0 ? Math.round((b.count / revealed.length) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'tier-bar-row';
+          row.innerHTML = `
+            <span class="tier-bar-label" style="color:${b.color};">${b.label}</span>
+            <div class="tier-bar-track"><div class="tier-bar-fill" style="width:${pct}%; background:${b.color}; color:${b.color};"></div></div>
+            <span class="tier-bar-count">${b.count}</span>
+          `;
+          barsEl.appendChild(row);
+        });
+
+        logEl.innerHTML = '';
+        if (revealed.length === 0) {
+          logEl.innerHTML = '<div class="pull-log-empty">Chưa khui môn nào. Cào thẻ, quay số, bóp cò hoặc gỡ bom để bắt đầu mở điểm.</div>';
+          return;
+        }
+        revealed.slice().reverse().forEach((it) => {
+          const t = getTier(it.score);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pull-log-item' + (state.lastRevealedId === it.id ? ' is-latest' : '');
+          btn.innerHTML = `
+            <div class="pull-log-meta">
+              <div class="pull-log-subject">${escapeHtml(it.subject)}</div>
+              <div class="pull-log-tier" style="color:${t.color};">${escapeHtml(t.label)}</div>
+            </div>
+            <span class="pull-log-score" style="color:${t.color};">${escapeHtml(formatScore(it.score))}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedId = it.id;
+            if (state.mode === 'revolver') state.mode = 'scratch';
+            resetTransientInteraction();
+            renderAll();
+          });
+          logEl.appendChild(btn);
+        });
       }
 
       function revealWithCutscene(item, afterRevealCb) {
@@ -2703,7 +3432,8 @@
         const tier = getTier(item.score);
         const hasNext = state.items.some((x) => !x.revealed);
         const stageBody = document.getElementById('stageBody');
-        const burstColor = tier.code === 'f' ? '#e5483f' : (tier.code === 'sr' ? '#34d399' : '#f2b84b');
+        stageBody.dataset.tier = tier.code;
+        const burstColor = tier.code === 'f' ? '#e5483f' : (tier.code === 'sr' ? '#34d399' : (tier.code === 'r' ? '#60a5fa' : '#f2b84b'));
 
         stageBody.innerHTML = `
           <div class="reveal-stage-wrap">
@@ -2713,7 +3443,7 @@
               <polygon points="100,26 117,62 156,48 142,87 176,100 142,113 156,152 117,138 100,174 83,138 44,152 58,113 24,100 58,87 44,48 83,62"
                 fill="none" stroke="rgba(243,239,230,0.45)" stroke-width="1.8"/>
             </svg>
-            <div class="reveal-card ${tier.code === 'f' ? 'glitch-fail' : ''}">
+            <div class="reveal-card tier-${tier.code} ${tier.code === 'f' ? 'glitch-fail' : ''}" id="revealCardEl">
               <div class="kinetic-stamp tier-${tier.code}">${escapeHtml(tier.label)}</div>
               <div class="reveal-main">
                 <div class="reveal-subject">${escapeHtml(item.subject)}</div>
@@ -2736,6 +3466,19 @@
           animateScoreCountUp(document.getElementById('revealScoreNum'), item.score);
         }
 
+        const revealCardEl = document.getElementById('revealCardEl');
+        if (revealCardEl && tier.code === 'ssr') {
+          revealCardEl.addEventListener('pointermove', (ev) => {
+            const rect = revealCardEl.getBoundingClientRect();
+            const nx = ((ev.clientX - rect.left) / rect.width) - 0.5;
+            const ny = ((ev.clientY - rect.top) / rect.height) - 0.5;
+            revealCardEl.style.transform = `perspective(900px) rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`;
+          });
+          revealCardEl.addEventListener('pointerleave', () => {
+            revealCardEl.style.transform = '';
+          });
+        }
+
         document.getElementById('btnResealOne').addEventListener('click', () => {
           item.revealed = false;
           state.lastRevealedId = null;
@@ -2753,10 +3496,11 @@
       function renderStage() {
         const item = getCurrentItem();
         const stageBody = document.getElementById('stageBody');
+        delete stageBody.dataset.tier;
         if (!item) {
           stageBody.innerHTML = `
-            <div style="text-align:center; max-width:340px;">
-              <p style="font-weight:700; margin-bottom:12px;">Chưa có phiếu điểm nào trong xấp.</p>
+            <div class="stage-empty-box">
+              <p class="stage-empty-title">Chưa có phiếu điểm nào trong xấp.</p>
               <button class="btn btn-gold" id="btnEmptyAdd" type="button">+ Nạp điểm ngay</button>
             </div>
           `;
@@ -2776,6 +3520,8 @@
 
         if (state.mode === 'scratch') {
           renderScratchStage(item);
+        } else if (state.mode === 'bomb') {
+          renderBombStage(item);
         } else {
           renderSlotStage(item);
         }
@@ -2949,6 +3695,8 @@
         }
 
         canvas.addEventListener('pointerdown', (e) => {
+          const sBox = canvas.closest('.scratch-box');
+          if (sBox) sBox.classList.add('scratching');
           isDrawing = true;
           canvas.setPointerCapture(e.pointerId);
           lastPt = null;
@@ -3601,6 +4349,175 @@
         if (btnSumCopy) btnSumCopy.addEventListener('click', copySummaryText);
       }
 
+      /* ================= MODE 4: BOMB CIRCUIT DEFUSAL ================= */
+      function buildBombHints(score) {
+        const hints = [];
+        if (score >= 9.0) hints.push('Cảnh báo: Tín hiệu cực mạnh — điểm từ 9.00 trở lên!');
+        else if (score >= 8.0) hints.push('Phạm vi tín hiệu: Điểm nằm trong khoảng 8.00 – 8.99');
+        else if (score >= 6.5) hints.push('Phạm vi tín hiệu: Điểm nằm trong khoảng 6.50 – 7.99');
+        else if (score >= 5.0) hints.push('Phạm vi tín hiệu: Điểm nằm trong khoảng 5.00 – 6.49');
+        else hints.push('Cảnh báo đỏ: Tín hiệu yếu — điểm dưới 5.00!');
+
+        const intPart = Math.floor(score);
+        hints.push('Phần nguyên là số ' + (intPart % 2 === 0 ? 'CHẴN' : 'LẺ') + ' (0–10)');
+
+        const formatted = formatScore(score);
+        const dotIdx = formatted.indexOf('.');
+        if (dotIdx >= 0) {
+          const decPart = formatted.slice(dotIdx + 1);
+          if (decPart === '00') {
+            hints.push('Đuôi thập phân tròn chẵn (.00)');
+          } else {
+            hints.push('Chữ số thập phân đầu tiên là .' + decPart[0] + 'x');
+          }
+        } else {
+          hints.push('Điểm số nguyên tròn trịa (không có số lẻ)');
+        }
+        return hints;
+      }
+
+      function renderBombStage(item) {
+        state.activeSpaceFn = null;
+        const stageBody = document.getElementById('stageBody');
+        const wireDefs = [
+          { id: 'red',    name: 'Dây Đỏ',    color: '#ef4444' },
+          { id: 'gold',   name: 'Dây Vàng',  color: '#f2b84b' },
+          { id: 'blue',   name: 'Dây Xanh',  color: '#38bdf8' },
+          { id: 'green',  name: 'Dây Lục',   color: '#34d399' }
+        ];
+        const coreIndex = Math.floor(Math.random() * wireDefs.length);
+        const hintPool = buildBombHints(item.score);
+        const cutSet = new Set();
+        let hintCursor = 0;
+        let solved = false;
+
+        stageBody.innerHTML = `
+          <div class="bomb-card stage-enter" id="bombCard">
+            <div class="bomb-header">
+              <div>
+                <div class="slot-kicker">GỠ BOM BẢNG MẠCH · CẮT DÂY MỞ ĐIỂM</div>
+                <div class="slot-subject">${escapeHtml(item.subject)}</div>
+              </div>
+              <div class="bomb-led-badge" id="bombLedBadge">
+                <span class="bomb-led-dot" id="bombLedDot"></span>
+                <span id="bombLedText">ĐANG KÍCH HOẠT</span>
+              </div>
+            </div>
+
+            <div class="wire-rack" id="wireRack">
+              ${wireDefs.map((w, idx) => `
+                <button class="wire-btn" type="button" data-widx="${idx}" style="--wire-color:${w.color};">
+                  <span class="wire-label" style="color:${w.color};">${w.name}</span>
+                  <div class="wire-cable-wrap">
+                    <div class="wire-cable" style="background:${w.color};"></div>
+                  </div>
+                  <span class="wire-status" id="wireStat${idx}">Chưa cắt</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="bomb-hints-box" id="bombHintsBox">
+              <div class="bomb-hints-heading">Manh mối giải mã</div>
+              <div id="bombHintsList" class="bomb-hints-list">
+                <div class="bomb-hints-empty">Cắt từng dây: 3 dây phụ sẽ hé lộ gợi ý, 1 dây lõi kích hoạt sao băng mở điểm thật.</div>
+              </div>
+            </div>
+
+            <div class="slot-controls">
+              <button class="btn btn-primary" id="btnBombCutRandom" type="button">Cắt ngẫu nhiên (Space)</button>
+              <button class="btn btn-ghost" id="btnBombCutCore" type="button">Cắt thẳng dây lõi</button>
+            </div>
+          </div>
+          <div class="stage-footnote">Bấm vào từng dây hoặc Space để cắt · M: bật/tắt tiếng</div>
+        `;
+
+        const bombCard = document.getElementById('bombCard');
+        const hintsList = document.getElementById('bombHintsList');
+        const ledText = document.getElementById('bombLedText');
+        const ledDot = document.getElementById('bombLedDot');
+        const btnCutRand = document.getElementById('btnBombCutRandom');
+        const btnCutCore = document.getElementById('btnBombCutCore');
+
+        function cutWire(idx) {
+          if (solved || WishCutscene.active || cutSet.has(idx)) return;
+          cutSet.add(idx);
+          const btn = stageBody.querySelector(`.wire-btn[data-widx="${idx}"]`);
+          const stat = document.getElementById('wireStat' + idx);
+          if (btn) {
+            btn.classList.add('cut');
+            btn.disabled = true;
+            const cableWrap = btn.querySelector('.wire-cable-wrap');
+            if (cableWrap) {
+              const sparkColor = idx === coreIndex ? '#fde047' : wireDefs[idx].color;
+              for (let s = 0; s < 10; s++) {
+                const sp = document.createElement('span');
+                sp.className = 'wire-spark';
+                const ang = (Math.PI * 2 * s) / 10 + (Math.random() - 0.5) * 0.4;
+                const dist = 16 + Math.random() * 24;
+                sp.style.setProperty('--sx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+                sp.style.setProperty('--sy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+                sp.style.background = s % 2 === 0 ? '#fff7d6' : sparkColor;
+                sp.style.boxShadow = `0 0 6px ${sparkColor}`;
+                cableWrap.appendChild(sp);
+                setTimeout(() => sp.remove(), 450);
+              }
+            }
+          }
+
+          if (idx === coreIndex || cutSet.size >= wireDefs.length) {
+            solved = true;
+            state.activeSpaceFn = null;
+            if (stat) {
+              stat.textContent = 'DÂY LÕI!';
+              stat.style.color = '#fde047';
+            }
+            if (ledText) ledText.textContent = 'ĐÃ VÔ HIỆU HÓA';
+            if (ledDot) {
+              ledDot.style.background = '#34d399';
+              ledDot.style.boxShadow = '0 0 8px #34d399';
+              ledDot.style.animation = 'none';
+            }
+            bombCard.classList.remove('high-tension');
+            btnCutRand.disabled = true;
+            btnCutCore.disabled = true;
+            Sound.playTone(880, 0.16, 'triangle', 0.16);
+            setTimeout(() => {
+              revealWithCutscene(item, () => renderRevealedCard(item, true));
+            }, 240);
+          } else {
+            if (stat) {
+              stat.textContent = 'Dây phụ';
+              stat.style.color = '#9ca3af';
+            }
+            Sound.tick(680 + cutSet.size * 90);
+            if (hintCursor === 0) hintsList.innerHTML = '';
+            const hintText = hintPool[hintCursor] || 'Còn lại ít dây — sắp chạm dây lõi!';
+            hintCursor++;
+            const row = document.createElement('div');
+            row.className = 'bomb-hint-pill';
+            row.innerHTML = `<span style="color:var(--gold); font-weight:800;">#${hintCursor}</span><span>${escapeHtml(hintText)}</span>`;
+            hintsList.appendChild(row);
+            if (cutSet.size >= 2) {
+              bombCard.classList.add('high-tension');
+            }
+          }
+        }
+
+        stageBody.querySelectorAll('.wire-btn').forEach((btn) => {
+          btn.addEventListener('click', () => cutWire(Number(btn.dataset.widx)));
+        });
+
+        const cutRandomWire = () => {
+          const remaining = wireDefs.map((_, i) => i).filter((i) => !cutSet.has(i));
+          if (remaining.length > 0) {
+            cutWire(remaining[Math.floor(Math.random() * remaining.length)]);
+          }
+        };
+        state.activeSpaceFn = cutRandomWire;
+        btnCutRand.addEventListener('click', cutRandomWire);
+        btnCutCore.addEventListener('click', () => cutWire(coreIndex));
+      }
+
       /* ================= SETUP MODAL ================= */
       let setupTab = 'code';
       let uploadedFileItems = [];
@@ -4104,7 +5021,39 @@
         });
       }
 
-      async function handleGradeFileUpload(file) {
+      function mergeMasterStudentLists(allStudents) {
+        const byKey = new Map();
+        for (const st of allStudents) {
+          const key = st.sbd
+            ? ('sbd:' + normalizeVnSearch(st.sbd))
+            : ('name:' + normalizeVnSearch(st.name) + '|' + normalizeVnSearch(st.cls));
+          if (!byKey.has(key)) {
+            byKey.set(key, {
+              name: st.name,
+              sbd: st.sbd,
+              cls: st.cls,
+              grades: st.grades.slice(),
+              searchKey: st.searchKey
+            });
+          } else {
+            const existing = byKey.get(key);
+            if (!existing.cls && st.cls) existing.cls = st.cls;
+            if (!existing.sbd && st.sbd) existing.sbd = st.sbd;
+            const seenSubj = new Set(existing.grades.map((g) => normalizeVnSearch(g.subject)));
+            for (const g of st.grades) {
+              const sk = normalizeVnSearch(g.subject);
+              if (!seenSubj.has(sk)) {
+                existing.grades.push(g);
+                seenSubj.add(sk);
+              }
+            }
+            existing.searchKey = normalizeVnSearch(existing.name + ' ' + existing.sbd + ' ' + existing.cls);
+          }
+        }
+        return Array.from(byKey.values());
+      }
+
+      async function handleGradeFileUpload(fileListInput) {
         const errEl = document.getElementById('setupError');
         const previewBox = document.getElementById('filePreviewBox');
         const masterBox = document.getElementById('masterSearchBox');
@@ -4115,64 +5064,84 @@
         masterBox.classList.remove('show');
         uploadedFileItems = [];
         uploadedMasterStudents = [];
-        if (!file) return;
+
+        const files = fileListInput && fileListInput.length !== undefined
+          ? Array.from(fileListInput)
+          : (fileListInput ? [fileListInput] : []);
+        if (files.length === 0) return;
 
         try {
-          const ext = (file.name.split('.').pop() || '').toLowerCase();
-          let sheets = [];
+          let allMasterStudents = [];
+          let maxSubjCols = 0;
           let directItems = [];
 
-          if (ext === 'xlsx') {
-            sheets = await parseXlsxToSheets(file);
-          } else if (ext === 'json') {
-            const txt = await file.text();
-            directItems = parseJsonGrades(txt);
-          } else {
-            const txt = await file.text();
-            const trimmed = txt.replace(/^\uFEFF/, '').trim();
-            if (trimmed.startsWith('KD1:')) {
-              directItems = decodeSealedCode(trimmed) || [];
+          for (const file of files) {
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            let sheets = [];
+            let fileDirect = [];
+
+            if (ext === 'xlsx') {
+              sheets = await parseXlsxToSheets(file);
+            } else if (ext === 'json') {
+              const txt = await file.text();
+              fileDirect = parseJsonGrades(txt);
             } else {
-              const parsed = parseDelimitedToRows(txt);
-              if (parsed.rows.length > 0) {
-                sheets = [{ name: file.name, rows: parsed.rows }];
+              const txt = await file.text();
+              const trimmed = txt.replace(/^\uFEFF/, '').trim();
+              if (trimmed.startsWith('KD1:')) {
+                fileDirect = decodeSealedCode(trimmed) || [];
               } else {
-                directItems = parseBulkText(parsed.raw);
+                const parsed = parseDelimitedToRows(txt);
+                if (parsed.rows.length > 0) {
+                  sheets = [{ name: file.name, rows: parsed.rows }];
+                } else {
+                  fileDirect = parseBulkText(parsed.raw);
+                }
               }
             }
-          }
 
-          // First check if this is a multi-student / whole-grade master sheet!
-          if (sheets.length > 0) {
-            const master = detectMasterSheet(sheets);
-            if (master && master.students.length >= 2) {
-              uploadedMasterStudents = master.students;
-              masterInfo.textContent = '✓ Bảng điểm cả khối: ' + master.students.length + ' học sinh · ' + master.subjectCount + ' cột môn (đã ẩn toàn bộ điểm)';
-              stuInput.value = '';
-              masterBox.classList.add('show');
-              renderStudentSearchResults('');
-              Sound.playTone(580, 0.14, 'triangle', 0.12);
-              return;
+            if (sheets.length > 0) {
+              const master = detectMasterSheet(sheets);
+              if (master && master.students.length >= 2) {
+                allMasterStudents = allMasterStudents.concat(master.students);
+                if (master.subjectCount > maxSubjCols) maxSubjCols = master.subjectCount;
+              } else {
+                for (const sh of sheets) {
+                  fileDirect = fileDirect.concat(extractRowsToGrades(sh.rows));
+                }
+              }
             }
-            // Otherwise treat as a personal 2-column sheet
-            for (const sh of sheets) {
-              directItems = directItems.concat(extractRowsToGrades(sh.rows));
+            if (fileDirect.length > 0) {
+              directItems = directItems.concat(fileDirect);
             }
           }
 
-          if (!directItems || directItems.length === 0) {
-            errEl.textContent = 'Không tìm thấy dữ liệu môn + điểm (0–10) hợp lệ trong file "' + file.name + '".';
+          if (allMasterStudents.length >= 2) {
+            const merged = mergeMasterStudentLists(allMasterStudents);
+            uploadedMasterStudents = merged;
+            const fileLabel = files.length > 1 ? (files.length + ' file') : ('"' + files[0].name + '"');
+            masterInfo.textContent = '✓ Đã gộp ' + fileLabel + ': ' + merged.length + ' học sinh · ' + Math.max(maxSubjCols, 2) + '+ cột môn (đã ẩn toàn bộ điểm)';
+            stuInput.value = '';
+            masterBox.classList.add('show');
+            renderStudentSearchResults('');
+            Sound.playTone(580, 0.14, 'triangle', 0.12);
+            return;
+          }
+
+          if (directItems.length === 0) {
+            errEl.textContent = 'Không tìm thấy dữ liệu môn + điểm (0–10) hợp lệ trong ' + (files.length > 1 ? (files.length + ' file đã chọn.') : ('file "' + files[0].name + '".'));
             errEl.classList.add('show');
             return;
           }
 
+          const srcLabel = files.length > 1 ? (files.length + ' file') : ('"' + files[0].name + '"');
           showSpoilerFreePreview(
-            '✓ Đã đọc ' + directItems.length + ' môn từ "' + file.name + '" (đã ẩn điểm để khỏi spoil)',
+            '✓ Đã đọc ' + directItems.length + ' môn từ ' + srcLabel + ' (đã ẩn điểm để khỏi spoil)',
             directItems
           );
           Sound.playTone(620, 0.12, 'triangle', 0.12);
         } catch (err) {
-          errEl.textContent = 'Lỗi đọc file "' + file.name + '": hãy thử xuất sang .xlsx chuẩn, .csv hoặc .txt.';
+          errEl.textContent = 'Lỗi đọc file: hãy thử xuất sang .xlsx chuẩn, .csv hoặc .txt.';
           errEl.classList.add('show');
         }
       }
@@ -4373,8 +5342,8 @@
           }
         });
         fileInput.addEventListener('change', (e) => {
-          if (e.target.files && e.target.files[0]) {
-            handleGradeFileUpload(e.target.files[0]);
+          if (e.target.files && e.target.files.length > 0) {
+            handleGradeFileUpload(e.target.files);
           }
         });
         dropzone.addEventListener('dragover', (e) => {
@@ -4385,8 +5354,8 @@
         dropzone.addEventListener('drop', (e) => {
           e.preventDefault();
           dropzone.classList.remove('dragover');
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-            handleGradeFileUpload(e.dataTransfer.files[0]);
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleGradeFileUpload(e.dataTransfer.files);
           }
         });
         document.getElementById('studentSearchInput').addEventListener('input', (e) => {
